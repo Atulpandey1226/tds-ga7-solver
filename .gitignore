@@ -1,0 +1,12 @@
+.cf-env
+.hf-env
+.venv/
+out/
+vendor/
+web/index.html
+web/engine.mjs
+vercel-site/
+.vercel/
+.wrangler/
+node_modules/
+*.answers.txt

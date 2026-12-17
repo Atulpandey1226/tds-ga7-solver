@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDS GA7 answer finder</title>
+<meta name="claude:search" content="A tool for the TDS September 2026 GA7 assignment: type a roll number or email and get that student's answers to all eleven questions, with copy buttons. Questions that need a deployment come with ready files and commands for Cloudflare Workers, Pages, Hugging Face Spaces and a Telegram bot. Everything is worked out in the browser, on a cobalt datasheet-style layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecff);--soft:light-dark(#4a5170,#a6aed0);--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d5dcf5,#26305a);--cob:#1240e0;--cobi:light-dark(#1240e0,#7e9bff);--warn:light-dark(#9a3b00,#ffb37a);--warnbg:light-dark(#fff1e6,#2a1a10);--ok:light-dark(#0b6b3a,#7fe0ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{font-feature-settings:"calt" 0,"liga" 0;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--cob);color:#fff}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{max-width:62ch;margin:14px 0 0;color:#dbe3ff}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;max-width:640px}
+input{flex:1 1 260px;font:500 18px/1.2 "Space Grotesk",Inter,sans-serif;padding:13px 16px;border:2px solid #fff;border-radius:6px;background:#fff;color:#0b0d14;min-height:52px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid currentColor;cursor:pointer;background:transparent;color:inherit}
+form button{background:#0b0d14;border-color:#0b0d14;color:#fff;min-height:52px;padding-inline:24px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.small{font-size:14px;color:#c8d3ff;margin-top:10px}
+#who{font-family:"Space Grotesk",sans-serif;font-size:15px;color:var(--soft);margin:0 0 18px}
+.strip{background:var(--zone);border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--soft);margin-bottom:14px}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.25;min-height:44px}
+.num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:600 14px "Space Grotesk",sans-serif;background:var(--cob);color:#fff}
+.num.d{background:transparent;color:var(--cobi);border:2px solid var(--cobi)}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+article{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+article h3{font-size:20px;display:flex;gap:12px;align-items:center}
+.tag{font:500 13px Inter,sans-serif;color:var(--soft)}
+.ans{display:flex;gap:10px;align-items:flex-start;background:var(--zone);border-radius:6px;padding:10px 10px 10px 14px}
+.ans pre{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 14.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding-top:9px}
+.ans button,.file button{flex:none;font-size:14px;padding:8px 14px;color:var(--cobi)}
+.howto{margin:0;padding-left:22px;display:grid;gap:10px}.howto li{padding-left:4px}.howto .ans{margin-top:6px}
+.note{margin:0;font-size:15px;color:var(--soft)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 14px;font-size:15px;margin:0}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--cobi);min-height:32px}
+.file{margin-top:12px}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 14px ui-monospace,monospace}
+.file pre{margin:6px 0 0;max-height:340px;overflow:auto;background:var(--zone);border-radius:6px;padding:12px;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{border-top:3px solid var(--cob);padding-top:12px}
+.steps b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px;margin-bottom:4px}
+footer{background:var(--zone);color:var(--soft);font-size:14px}
+#err{color:#ffe0e0;font-weight:600;margin:10px 0 0;min-height:1.2em}
+.copied{color:var(--ok)!important;border-color:var(--ok)!important}
+@media(prefers-reduced-motion:no-preference){.nav a,button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>GA7 answer finder</h1>
+    <p>Enter a roll number or IITM email. You get that student's answers to all 11 questions of TDS 2026 Sep GA7, plus ready files for the questions that need a deployment.</p>
+    <form id="f">
+      <input id="roll" name="roll" autocomplete="off" spellcheck="false" placeholder="22f1000123 or name@ds.study.iitm.ac.in" aria-label="Roll number or email" value="21f1000001">
+      <button type="submit">Get answers</button>
+    </form>
+    <p class="small">Deployment links are personal: each roll gets its own word and code, so a link deployed for one student fails for everyone else. The roll shown first is an example. Everything is worked out in this page, so the roll number is never sent anywhere.</p>
+    <p id="err" role="alert"></p>
+  </div>
+</header>
+
+<section class="band strip">
+  <div class="wrap">
+    <p id="who">Working…</p>
+    <div class="legend"><span><span class="num">1</span> paste the answer</span><span><span class="num d">2</span> deploy first, then paste the link</span></div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap grid" id="out"></div>
+</main>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Saving without losing marks</h2>
+    <ol class="steps">
+      <li><b>Check each question first</b>Check shows what is wrong without using up the mark. Save only once every question passes, because the last Save is the one that counts.</li>
+      <li><b>Question 1 locks on reload</b>Unlock it with the debugger (c = false), then Check and Save without reloading the page.</li>
+      <li><b>Keep deployments running</b>Save rechecks every link. Open the Gradio Space until it says Running, then Save.</li>
+      <li><b>Telegram rate limit</b>If Check says Telegram is limiting lookups, wait a minute and try again.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    Values come from GA7's own generator code, run here with the roll's email. The answers were cross-checked against a separate solver on five rolls. The deployments passed live checks on one roll. The portal's Check is the final word. Attack only your own Juice Shop on localhost.
+  </div>
+</footer>
+
+<script type="module">
+/*ENGINE*/
+{
+  const $ = (i) => document.getElementById(i);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const store = [];
+  const copyBtn = (k, label = "Copy") => `<button type="button" data-k="${k}">${label}</button>`;
+  const keep = (t) => (store.push(t), store.length - 1);
+
+  function card(it) {
+    const d = it.kind === "deploy";
+    const files = (it.files || []).map((f) => `<div class="file"><div class="fh"><span>${esc(f.name)}</span>${copyBtn(keep(f.text))}</div><pre><code>${esc(f.text)}</code></pre></div>`).join("");
+    const cmds = it.cmds ? `<div class="file"><div class="fh"><span>commands</span>${copyBtn(keep(it.cmds))}</div><pre><code>${esc(it.cmds)}</code></pre></div>` : "";
+    const steps = it.steps ? `<ol class="howto">${it.steps.map((st) => `<li>${esc(st.t)}${st.code ? `<div class="ans"><pre>${esc(st.code)}</pre>${copyBtn(keep(st.code))}</div>` : ""}</li>`).join("")}</ol>` : "";
+    const warn = it.n === 4 ? `<p class="warn">Hugging Face now charges for Gradio Spaces: creating one fails with 402 Payment Required unless the account has PRO ($9 a month). The static Space is still free and passes on its own. Ask the course team, or buy one month of PRO.</p>` : "";
+    return `<article id="q${it.n}">
+      <h3><span class="num${d ? " d" : ""}">${it.n}</span>${esc(it.title)}</h3>
+      <div class="ans"><pre>${esc(it.answer)}</pre>${copyBtn(keep(it.answer))}</div>
+      ${d ? `<span class="tag">Replace the &lt;placeholders&gt; with your own subdomain or username.</span>` : ""}
+      <p class="note">${esc(it.note)}</p>${warn}${steps}
+      ${files || cmds ? `<details${it.n === 7 || it.n === 2 ? "" : ""}><summary>Files and commands</summary>${files}${cmds}</details>` : ""}
+    </article>`;
+  }
+
+  async function run(v) {
+    const val = String(v || "").trim();
+    $("err").textContent = "";
+    if (!/^[\w.+-]+(@[\w.-]+\.[a-z]{2,})?$/i.test(val)) { $("err").textContent = "Enter a roll number like 22f1000123, or an email."; return; }
+    try {
+      store.length = 0;
+      const r = await solveGA7(val);
+      $("who").textContent = `Answers for ${r.email}`;
+      $("nav").innerHTML = r.items.map((it) => `<a href="#q${it.n}"><span class="num${it.kind === "deploy" ? " d" : ""}">${it.n}</span>${esc(it.title)}</a>`).join("");
+      $("out").innerHTML = r.items.map(card).join("");
+    } catch (e) {
+      $("err").textContent = "Could not work out the answers: " + e.message;
+    }
+  }
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    const t = store[+b.dataset.k];
+    try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+    catch {
+      const pre = b.closest(".ans,.file").querySelector("pre");
+      const s = getSelection(), r = document.createRange(); r.selectNodeContents(pre); s.removeAllRanges(); s.addRange(r);
+      b.textContent = "Selected: press Ctrl+C";
+    }
+    b.classList.add("copied");
+    setTimeout(() => { b.textContent = "Copy"; b.classList.remove("copied"); }, 1800);
+  });
+  $("f").addEventListener("submit", (e) => { e.preventDefault(); run($("roll").value); });
+  run($("roll").value);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

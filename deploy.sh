@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# deploy.sh <roll-or-email> [hf-username]
+# Deploys Q2 (Worker), Q3 (Pages) and Q7 (fixed notes API) to YOUR Cloudflare account, and if you give an
+# hf-username, the two Q4 Spaces to YOUR Hugging Face account. Then runs live checks and prints what to paste.
+#
+# Auth (once):
+#   Cloudflare: `npx wrangler login`, or put `export CLOUDFLARE_API_TOKEN=...` in .cf-env
+#   Hugging Face: `hf auth login`, or put `HF_TOKEN=...` in .hf-env
+set -euo pipefail
+cd "$(dirname "$0")"
+R=${1:?usage: ./deploy.sh <roll-or-email> [hf-username]}
+HFU=${2:-}
+[ -f .cf-env ] && . ./.cf-env
+export WRANGLER_HIDE_BANNER=true WRANGLER_SEND_METRICS=false
+[ -f vendor/ga7.mjs ] || ./update.sh
+
+node solve.mjs "$R" > /dev/null
+D="out/$(echo "$R" | tr 'A-Z' 'a-z' | sed 's/@.*//')"
+val() { node -pe "require('./$D/answers.json').deploy$1"; }
+WW=$(val .worker.word); PW=$(val .pages.word); HW=$(val .hf.word); IW=$(val .idorWord)
+
+echo "== Q2 Worker"
+W2=$(cd "$D/cf-worker" && npx wrangler deploy 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1) || true
+if [ -z "$W2" ]; then
+  echo "No workers.dev URL. If wrangler says you need a workers.dev subdomain, open https://dash.cloudflare.com -> Workers & Pages once, then rerun." >&2
+  exit 1
+fi
+echo "== Q7 notes API"
+W7=$(cd "$D/idor" && npx wrangler deploy 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
+
+echo "== Q3 Pages"
+npx wrangler pages project list 2>/dev/null | grep -q "$PW-site" ||
+  npx wrangler pages project create "$PW-site" --production-branch main --force
+P3=$(npx wrangler pages deploy "$D/cf-pages/site" --project-name "$PW-site" --branch main --commit-dirty=true 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.pages\.dev' | tail -1)
+P3="https://${P3#https://*.}"   # drop the per-deploy hash prefix -> production hostname
+
+HFURL=""
+if [ -n "$HFU" ]; then
+  echo "== Q4 Hugging Face Spaces"
+  [ -f .hf-env ] && . ./.hf-env && export HF_TOKEN
+  HF=$(command -v hf || echo .venv/bin/hf)
+  $HF repos create "$HFU/$HW-site" --type space --space-sdk static --exist-ok --no-private >/dev/null
+  $HF upload "$HFU/$HW-site" "$D/hf-site" . --repo-type space --quiet
+  if $HF repos create "$HFU/$HW-app" --type space --space-sdk gradio --exist-ok --no-private >/dev/null; then
+    $HF upload "$HFU/$HW-app" "$D/hf-app" . --repo-type space --quiet
+    HFURL="https://$(echo "$HFU-$HW-app" | tr 'A-Z_.' 'a-z--').hf.space"
+  else
+    echo "Gradio Space refused (Hugging Face needs PRO for Gradio Spaces now). The static Space is done." >&2
+  fi
+fi
+
+echo "== waiting for endpoints (new workers.dev subdomains can take ~1 min for HTTPS)"
+for u in "$W2/" "$P3/" "$W7/"; do for i in $(seq 1 30); do curl -s -o /dev/null --max-time 8 "$u" && break; sleep 10; done; done
+if [ -n "$HFURL" ]; then for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 8 "$HFURL/" && break; sleep 10; done; fi
+node livetest.mjs "$(basename "$D")" "$W2" "$P3" "$W7" $HFURL || true
+
+cat <<EOT
+
+=== Paste into GA7 ===
+Q2 : $W2
+Q3 : $P3
+Q4 : https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-site
+     https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-app
+Q7 : $W7
+EOT
