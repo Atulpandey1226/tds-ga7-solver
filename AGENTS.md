@@ -2,6 +2,8 @@
 
 You are helping an IIT Madras BS student with **TDS 2026 Sep GA7** (closes Mon 21 Dec 2026, 11:59 PM IST). The course allows AI, coding agents and sharing code. This repo works out every student's GA7 values from their email with GA7's own generator code, then gives answers, deployable files, per-question prompts and live tests.
 
+Students set up their accounts with the setup guide: https://atulpandey1226.github.io/tds-ga7-solver/ (`docs/index.html`). The full start-to-end agent prompt is in `PROMPT.md`.
+
 ## Step 0: setup (once)
 ```bash
 node --version          # needs Node 20+ (crypto.subtle, fetch)
@@ -69,4 +71,6 @@ Local tests without deploying: `node test.mjs <roll>`.
 | `deploy.sh` | deploy Q2/Q3/Q7(/Q4) and live-test |
 | `test.mjs`, `livetest.mjs` | local and live checks |
 | `prompts/` | prompt templates (`{{VARS}}` filled by solve.mjs) |
+| `PROMPT.md` | the start-to-end prompt for a coding agent |
+| `docs/index.html` | setup guide (GitHub Pages): accounts, tokens, tools |
 | `web/` | optional offline page: `node build-web.mjs`, then open `web/index.html` |

@@ -9,7 +9,9 @@ node solve.mjs 22f1000123        # answers + out/22f1000123/ (files + prompts/)
 ./deploy.sh 22f1000123           # optional: deploy Q2, Q3, Q7 to your Cloudflare and test live
 ```
 
-Then open `out/<roll>/prompts/00-START-HERE.md`, or hand it to your agent. **Agents: read [AGENTS.md](AGENTS.md).**
+**New here?** 1) Set up accounts and tokens with the [setup guide](https://atulpandey1226.github.io/tds-ga7-solver/). 2) Copy the prompt in [PROMPT.md](PROMPT.md) into your coding agent; it takes you from start to Save.
+
+Or open `out/<roll>/prompts/00-START-HERE.md`, or hand it to your agent. **Agents: read [AGENTS.md](AGENTS.md).**
 
 ## What you still do yourself
 1. **Q1:** unlock Check in DevTools (copy-paste console steps in `prompts/01-diamond.md`).

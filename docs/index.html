@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA7 setup guide</title>
+<meta name="description" content="Step-by-step setup for TDS 2026 Sep GA7: Node.js, Cloudflare API token, Hugging Face token, Telegram bot, Docker and a coding agent, with copy-ready commands that keep tokens on your own computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecff);--soft:light-dark(#4a5170,#a6aed0);--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d5dcf5,#26305a);--cob:#1240e0;--cobi:light-dark(#1240e0,#7e9bff);--warn:light-dark(#9a3b00,#ffb37a);--warnbg:light-dark(#fff1e6,#2a1a10);--ok:light-dark(#0b6b3a,#7fe0ad)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"calt" 0,"liga" 0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:var(--cobi)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--cob);color:#fff}
+header a{color:#fff}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{max-width:64ch;margin:14px 0 0;color:#dbe3ff}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:26px;align-items:start}
+.box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:16px 18px}
+.box h3{font-size:18px;margin-bottom:8px}
+.box ul{margin:0;padding-left:18px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--zone);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:8px}
+nav.scroll a.done{border-color:var(--ok);color:var(--ok)}
+section.step{border-bottom:1px solid var(--line)}
+.sh{display:flex;gap:14px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.num{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--cob);color:#fff;font:600 18px "Space Grotesk",sans-serif}
+h2{font-size:clamp(24px,3vw,32px)}
+.why{color:var(--soft);margin:4px 0 18px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px;align-items:start}
+ol.do{margin:0;padding-left:24px;display:grid;gap:10px}
+ol.do li{padding-left:4px}
+.cmd{margin:8px 0 4px;border-radius:6px;background:var(--zone);display:flex;align-items:flex-start;gap:8px;padding:6px 6px 6px 14px}
+.cmd pre{flex:1;margin:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cmd button{flex:none}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:6px;border:2px solid var(--cobi);color:var(--cobi);background:transparent;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+.copied{border-color:var(--ok)!important;color:var(--ok)!important}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:12px 16px;margin:14px 0 0}
+.ok{border-left:4px solid var(--ok);padding:8px 14px;background:var(--zone);border-radius:0 6px 6px 0;margin:14px 0 0}
+.side{background:var(--zone);border-radius:8px;padding:16px 18px;font-size:15px}
+.side h3{font-size:17px;margin-bottom:8px}
+.side ul{margin:0;padding-left:18px}
+label.tick{display:inline-flex;gap:10px;align-items:center;margin-top:18px;font-weight:600;cursor:pointer;min-height:44px}
+label.tick input{width:22px;height:22px;accent-color:var(--ok)}
+kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--bg)}
+footer{background:var(--zone);color:var(--soft);font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>GA7 setup guide</h1>
+    <p>Everything to set up before you or your coding agent solve TDS 2026 Sep GA7: accounts, tokens and tools, in order. It takes about 20 minutes. Tokens never go into a webpage or a chat: each one is saved by a command on your own computer.</p>
+    <div class="lead">
+      <div class="box">
+        <h3>You need</h3>
+        <ul><li>A laptop with a terminal (Windows: WSL or Git Bash)</li><li>A Cloudflare account (free)</li><li>Telegram on your phone</li><li>Optional: Hugging Face, Docker</li></ul>
+      </div>
+      <div class="box">
+        <h3>Then</h3>
+        <ul><li>Give <a href="https://github.com/Atulpandey1226/tds-ga7-solver/blob/main/PROMPT.md">PROMPT.md</a> to your coding agent</li><li>It solves, deploys and tests everything</li><li>You do Q1, Q5 and Save in the browser</li></ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" id="nav" aria-label="Setup steps"></nav>
+
+<main id="steps"></main>
+
+<footer class="band">
+  <div class="wrap">GA7 closes Monday 21 December 2026, 11:59 PM IST. Source: <a href="https://github.com/Atulpandey1226/tds-ga7-solver">github.com/Atulpandey1226/tds-ga7-solver</a>. Your ticks on this page are kept only in this browser.</div>
+</footer>
+
+<script>
+{
+  const steps = [
+    { id: "node", t: "Node.js, Git and the solver", why: "The solver runs on Node 20 or newer. On Windows, use WSL (Ubuntu) so every command here works as written.",
+      do: [
+        ["Check what you have. Node must be v20 or higher:", "node --version && git --version && python3 --version"],
+        ["If Node is missing or old, install Node 22 LTS from nodejs.org. On Ubuntu/WSL:", "curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs"],
+        ["Get the solver and the live GA7 code:", "git clone https://github.com/Atulpandey1226/tds-ga7-solver && cd tds-ga7-solver && ./update.sh"],
+        ["Try it with your roll number. It prints all 11 answers:", "node solve.mjs 22f1000123"],
+      ],
+      ok: "You see \"# GA7 answers for …\" followed by 11 sections.",
+      side: ["Windows without WSL: open PowerShell as admin and run wsl --install, restart, then open Ubuntu.", "Run every later command from inside the tds-ga7-solver folder."] },
+
+    { id: "cloudflare", t: "Cloudflare account and API token", why: "Q2, Q3 and Q7 deploy to Cloudflare's free plan. A token lets the deploy script work without a browser login, which often fails on WSL.",
+      do: [
+        ["Sign up or log in at dash.cloudflare.com (free plan, no card needed)."],
+        ["Open Workers & Pages in the left menu once. This creates your workers.dev subdomain; without it nothing can deploy."],
+        ["Go to My Profile → API Tokens (dash.cloudflare.com/profile/api-tokens) → Create Token."],
+        ["Token name: anything, such as TDS. Under Policies, click the template \"Edit Cloudflare Workers\"."],
+        ["Click the pencil on Account policy and make sure \"Cloudflare Pages Write\" is in the list. If it isn't, add Cloudflare Pages → Write."],
+        ["Continue, then Create token. Copy the token right away, because Cloudflare shows it only once."],
+        ["In the solver folder, run this and paste the token when asked. Nothing shows as you paste; that's normal:", "bash -c 'read -rsp \"Paste Cloudflare token: \" T; echo; printf \"export CLOUDFLARE_API_TOKEN=%s\\n\" \"$T\" > .cf-env; chmod 600 .cf-env; echo saved to .cf-env'"],
+        ["Check that it works. It should show your email and account:", ". ./.cf-env && npx wrangler whoami"],
+      ],
+      ok: "wrangler whoami shows your account. You can now run ./deploy.sh <roll>.",
+      warn: "Never paste the token into ChatGPT, Claude, a webpage or a GitHub file. .cf-env is git-ignored. If a token leaks, delete it on the API Tokens page and make a new one.",
+      side: ["Without a token: npx wrangler login, then Allow in the browser. If it hangs on WSL, use the token instead.", "\"Need to register a workers.dev subdomain\" → do step 2 again.", "TLS error just after the first deploy: wait 1–2 minutes."] },
+
+    { id: "hf", t: "Hugging Face token (Q4)", why: "Q4 needs a static Space and a Gradio Space. Since late 2026, Hugging Face lets free accounts create only static Spaces. Gradio needs PRO ($9/month).",
+      do: [
+        ["Sign up or log in at huggingface.co. Your username is in the top-right menu."],
+        ["Go to Settings → Access Tokens (huggingface.co/settings/tokens) → Create new token."],
+        ["Choose the Write tab, name it tds-ga7, and Create. Copy the token (starts with hf_)."],
+        ["Install the CLI (inside a virtual environment if pip refuses):", "python3 -m venv .venv && .venv/bin/pip install -U huggingface_hub"],
+        ["Save the token the same safe way:", "bash -c 'read -rsp \"Paste Hugging Face token: \" T; echo; printf \"HF_TOKEN=%s\\n\" \"$T\" > .hf-env; chmod 600 .hf-env; echo saved to .hf-env'"],
+        ["Check it. It prints your username:", "set -a; . ./.hf-env; set +a; .venv/bin/hf auth whoami"],
+      ],
+      ok: "It prints user=<your username>. Deploy with ./deploy.sh <roll> <hf-username>.",
+      warn: "Free accounts get \"402 Payment Required\" for the Gradio Space. The static Space still passes its half. Choices: ask the TDS team on Discourse, or buy one month of PRO and cancel it.",
+      side: ["Space links to paste look like huggingface.co/spaces/<you>/<word>-site and …-app.", "Before Save, open the Gradio Space until it says Running."] },
+
+    { id: "telegram", t: "Telegram bot (Q5)", why: "Q5 only needs a bot whose username contains your tag. There is no token to set up, and GA7 never needs the bot token.",
+      do: [
+        ["Find your tag and suggested username:", "node solve.mjs 22f1000123 | grep -A2 telegram"],
+        ["In Telegram, open @BotFather (the official one, with the blue tick) and press Start."],
+        ["Send /newbot. Give any display name, for example My TDS Bot."],
+        ["For the username, send the suggested one (it starts with a letter, contains your tag and ends in bot). If it's taken, put another letter in front."],
+        ["BotFather replies \"Done!\" with a token. Keep it private, because GA7 doesn't need it."],
+        ["Paste https://t.me/<your-bot-username> into Q5 and press Check."],
+      ],
+      ok: "Check passes. If it says Telegram is limiting lookups, wait a minute and retry.",
+      side: ["Don't put your roll number or name in the bot username: it's public."] },
+
+    { id: "docker", t: "Docker (optional, Q6)", why: "The Q6 flags are computed by the solver. Docker is only needed if you want to actually solve the Juice Shop challenges, which helps for Lab 1.",
+      do: [
+        ["Install Docker Desktop (Windows/macOS) or docker.io (Linux), then check:", "docker --version"],
+        ["Run Juice Shop on your own machine only, with your CTF key from out/<roll>/prompts/06-juice-shop.md:", "docker run --rm -p 127.0.0.1:3000:3000 -e NODE_ENV=ctf -e CTF_KEY=<your-ctf-key> bkimminich/juice-shop:v20.5.0"],
+        ["Open http://localhost:3000. Attack only this local shop, never any other site."],
+      ],
+      ok: "The shop opens at localhost:3000 and shows a flag when you solve a challenge." },
+
+    { id: "agent", t: "A coding agent", why: "Any agent that can run terminal commands works. The solver does the maths, so a free model is enough.",
+      do: [
+        ["Pick one you can use: Claude Code, Gemini CLI, opencode, Codex CLI, or the GitHub Copilot agent. Several offer a free tier."],
+        ["Open it inside the tds-ga7-solver folder. It reads AGENTS.md (Claude Code and Gemini CLI load it automatically)."],
+        ["Copy the prompt from PROMPT.md, fill in your roll number and Hugging Face username, and send it."],
+        ["Weak model? Give it out/<roll>/prompts/00-START-HERE.md, then one question file at a time."],
+      ],
+      ok: "The agent shows your answers, deploys, and prints a \"Paste into GA7\" block with every line PASS.",
+      side: ["Never give the agent your tokens in chat. They are already in .cf-env and .hf-env."] },
+
+    { id: "save", t: "Check, Save, clean up", why: "Save rechecks every answer, so do it last, once, with everything still running.",
+      do: [
+        ["Do the Q1 debugger unlock (out/<roll>/prompts/01-diamond.md) and keep that tab open. A reload locks it again."],
+        ["Paste every answer and press Check on each. Fix anything that fails before saving."],
+        ["Wake the Gradio Space if you have one, then press Save once."],
+        ["After the deadline, delete your Cloudflare and Hugging Face tokens on their token pages, and delete .cf-env and .hf-env:", "rm -f .cf-env .hf-env"],
+      ],
+      ok: "Your last Save before 21 Dec, 11:59 PM IST is what counts." },
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem("ga7-setup-done") || "{}"); } catch {}
+  const save = () => { try { localStorage.setItem("ga7-setup-done", JSON.stringify(done)); } catch {} };
+  const cmds = [];
+  const cmd = (c) => (cmds.push(c), `<div class="cmd"><pre>${esc(c)}</pre><button type="button" data-c="${cmds.length - 1}">Copy</button></div>`);
+
+  document.getElementById("steps").innerHTML = steps.map((s, i) => `
+    <section class="band step" id="${s.id}"><div class="wrap">
+      <div class="sh"><span class="num">${i + 1}</span><h2>${esc(s.t)}</h2></div>
+      <p class="why">${esc(s.why)}</p>
+      <div class="cols">
+        <div>
+          <ol class="do">${s.do.map(([t, c]) => `<li>${esc(t)}${c ? cmd(c) : ""}</li>`).join("")}</ol>
+          <p class="ok"><b>Done when:</b> ${esc(s.ok)}</p>
+          ${s.warn ? `<p class="warn">${esc(s.warn)}</p>` : ""}
+          <label class="tick"><input type="checkbox" id="done-${s.id}" ${done[s.id] ? "checked" : ""}> I've finished this step</label>
+        </div>
+        ${s.side ? `<aside class="side"><h3>If something goes wrong</h3><ul>${s.side.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : ""}
+      </div>
+    </div></section>`).join("");
+
+  const nav = () => {
+    document.getElementById("nav").innerHTML = steps.map((s, i) => `<a href="#${s.id}" class="${done[s.id] ? "done" : ""}">${done[s.id] ? "✓" : i + 1} ${esc(s.t.split(" (")[0])}</a>`).join("");
+  };
+  nav();
+
+  document.addEventListener("change", (e) => {
+    const m = e.target.id && e.target.id.match(/^done-(.+)$/);
+    if (m) { done[m[1]] = e.target.checked; save(); nav(); }
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-c]");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(cmds[+b.dataset.c]); b.textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Press Ctrl+C"; }
+    b.classList.add("copied");
+    setTimeout(() => { b.textContent = "Copy"; b.classList.remove("copied"); }, 1800);
+  });
+}
+</script>
+</body>
+</html>
