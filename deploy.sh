@@ -54,12 +54,23 @@ for u in "$W2/" "$P3/" "$W7/"; do for i in $(seq 1 30); do curl -s -o /dev/null 
 if [ -n "$HFURL" ]; then for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 8 "$HFURL/" && break; sleep 10; done; fi
 node livetest.mjs "$(basename "$D")" "$W2" "$P3" "$W7" $HFURL || true
 
+A() { node -pe "Object.values(require('./$D/answers.json').answers)[$1]"; }
 cat <<EOT
 
-=== Paste into GA7 ===
-Q2 : $W2
-Q3 : $P3
-Q4 : https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-site
-     https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-app
-Q7 : $W7
+================ PASTE INTO GA7 ($(basename "$D")) ================
+Q1  : $(A 0)      (unlock Check first: $D/prompts/01-diamond.md)
+Q2  : $W2
+Q3  : $P3
+Q4  : https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-site
+      https://huggingface.co/spaces/${HFU:-<hf-user>}/$HW-app
+Q5  : make the bot first ($D/prompts/05-telegram.md), e.g. $(A 4)
+Q6  :
+$(A 5)
+Q7  : $W7
+Q8  : $(A 7)
+Q9  : $(A 8)
+Q10 : $(A 9)
+Q11 : $(A 10)
+==================================================================
+Check every question, then Save once, in the tab where you unlocked Q1.
 EOT

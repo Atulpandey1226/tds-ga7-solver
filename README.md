@@ -6,7 +6,7 @@ Type a roll number and get all 11 GA7 answers, deployable files for the Cloudfla
 git clone https://github.com/Atulpandey1226/tds-ga7-solver && cd tds-ga7-solver
 ./update.sh                      # fetch the live GA7 bundle (needs Node 20+)
 node solve.mjs 22f1000123        # answers + out/22f1000123/ (files + prompts/)
-./deploy.sh 22f1000123           # optional: deploy Q2, Q3, Q7 to your Cloudflare and test live
+./deploy.sh 22f1000123           # deploys Q2, Q3, Q7, tests live, prints a paste sheet for all 11
 ```
 
 **New here?** 1) Set up accounts and tokens with the [setup guide](https://atulpandey1226.github.io/tds-ga7-solver/). 2) Copy the prompt in [PROMPT.md](PROMPT.md) into your coding agent; it takes you from start to Save.

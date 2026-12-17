@@ -44,7 +44,7 @@ STEP 3: ACCOUNTS AND TOKENS (I do the browser parts; you check)
   Alternative without a token: npx wrangler login (on WSL the browser callback often fails; then use the token).
 - Hugging Face (only if I gave a username): check that .hf-env exists, then run:
   pip install -U huggingface_hub (or use a venv), then: set -a; . ./.hf-env; set +a; hf auth whoami
-- Telegram and Docker need no token from you.
+- Telegram needs no token from you.
 
 STEP 4: DEPLOY Q2, Q3, Q7 (and Q4)
 - Run: ./deploy.sh <MY ROLL> <MY HF USERNAME, or leave it out>
@@ -62,9 +62,7 @@ STEP 5: Q5 TELEGRAM (I do this by hand)
 - Check the link looks like https://t.me/<username>, the username contains my tag, and it ends in "bot".
 
 STEP 6: Q6 JUICE SHOP
-- Show me the three flag lines from out/<roll>/prompts/06-juice-shop.md.
-- Only if I ask to learn it properly: help me run Juice Shop on 127.0.0.1 with Docker using the command in that file,
-  and walk me through the three challenges on localhost only.
+- Show me the three flag lines from out/<roll>/prompts/06-juice-shop.md. Nothing to install.
 
 STEP 7: Q1 UNLOCK (I do this in my browser)
 - Show me out/<roll>/prompts/01-diamond.md step by step, one step at a time, waiting for my reply after each.

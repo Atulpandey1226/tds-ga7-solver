@@ -62,7 +62,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
     <div class="lead">
       <div class="box">
         <h3>You need</h3>
-        <ul><li>A laptop with a terminal (Windows: WSL or Git Bash)</li><li>A Cloudflare account (free)</li><li>Telegram on your phone</li><li>Optional: Hugging Face, Docker</li></ul>
+        <ul><li>A laptop with a terminal (Windows: WSL or Git Bash)</li><li>A Cloudflare account (free)</li><li>Telegram on your phone</li><li>Optional: Hugging Face</li></ul>
       </div>
       <div class="box">
         <h3>Then</h3>
@@ -73,6 +73,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
 </header>
 
 <nav class="scroll" id="nav" aria-label="Setup steps"></nav>
+
+
+<section class="band" id="shortcut" style="background:var(--zone);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Shortcut: 4 steps, about 10 minutes</h2>
+    <p class="why">Skip everything optional. This gets every question except the Gradio half of Q4.</p>
+    <ol class="do" id="short"></ol>
+  </div>
+</section>
 
 <main id="steps"></main>
 
@@ -108,19 +117,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
       warn: "Never paste the token into ChatGPT, Claude, a webpage or a GitHub file. .cf-env is git-ignored. If a token leaks, delete it on the API Tokens page and make a new one.",
       side: ["Without a token: npx wrangler login, then Allow in the browser. If it hangs on WSL, use the token instead.", "\"Need to register a workers.dev subdomain\" → do step 2 again.", "TLS error just after the first deploy: wait 1–2 minutes."] },
 
-    { id: "hf", t: "Hugging Face token (Q4)", why: "Q4 needs a static Space and a Gradio Space. Since late 2026, Hugging Face lets free accounts create only static Spaces. Gradio needs PRO ($9/month).",
-      do: [
-        ["Sign up or log in at huggingface.co. Your username is in the top-right menu."],
-        ["Go to Settings → Access Tokens (huggingface.co/settings/tokens) → Create new token."],
-        ["Choose the Write tab, name it tds-ga7, and Create. Copy the token (starts with hf_)."],
-        ["Install the CLI (inside a virtual environment if pip refuses):", "python3 -m venv .venv && .venv/bin/pip install -U huggingface_hub"],
-        ["Save the token the same safe way:", "bash -c 'read -rsp \"Paste Hugging Face token: \" T; echo; printf \"HF_TOKEN=%s\\n\" \"$T\" > .hf-env; chmod 600 .hf-env; echo saved to .hf-env'"],
-        ["Check it. It prints your username:", "set -a; . ./.hf-env; set +a; .venv/bin/hf auth whoami"],
-      ],
-      ok: "It prints user=<your username>. Deploy with ./deploy.sh <roll> <hf-username>.",
-      warn: "Free accounts get \"402 Payment Required\" for the Gradio Space. The static Space still passes its half. Choices: ask the TDS team on Discourse, or buy one month of PRO and cancel it.",
-      side: ["Space links to paste look like huggingface.co/spaces/<you>/<word>-site and …-app.", "Before Save, open the Gradio Space until it says Running."] },
-
     { id: "telegram", t: "Telegram bot (Q5)", why: "Q5 only needs a bot whose username contains your tag. There is no token to set up, and GA7 never needs the bot token.",
       do: [
         ["Find your tag and suggested username:", "node solve.mjs 22f1000123 | grep -A2 telegram"],
@@ -133,13 +129,18 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
       ok: "Check passes. If it says Telegram is limiting lookups, wait a minute and retry.",
       side: ["Don't put your roll number or name in the bot username: it's public."] },
 
-    { id: "docker", t: "Docker (optional, Q6)", why: "The Q6 flags are computed by the solver. Docker is only needed if you want to actually solve the Juice Shop challenges, which helps for Lab 1.",
+    { id: "hf", t: "Hugging Face token (Q4, optional)", why: "Q4 needs a static Space and a Gradio Space. Since late 2026, Hugging Face lets free accounts create only static Spaces. Gradio needs PRO ($9/month).",
       do: [
-        ["Install Docker Desktop (Windows/macOS) or docker.io (Linux), then check:", "docker --version"],
-        ["Run Juice Shop on your own machine only, with your CTF key from out/<roll>/prompts/06-juice-shop.md:", "docker run --rm -p 127.0.0.1:3000:3000 -e NODE_ENV=ctf -e CTF_KEY=<your-ctf-key> bkimminich/juice-shop:v20.5.0"],
-        ["Open http://localhost:3000. Attack only this local shop, never any other site."],
+        ["Sign up or log in at huggingface.co. Your username is in the top-right menu."],
+        ["Go to Settings → Access Tokens (huggingface.co/settings/tokens) → Create new token."],
+        ["Choose the Write tab, name it tds-ga7, and Create. Copy the token (starts with hf_)."],
+        ["Install the CLI (inside a virtual environment if pip refuses):", "python3 -m venv .venv && .venv/bin/pip install -U huggingface_hub"],
+        ["Save the token the same safe way:", "bash -c 'read -rsp \"Paste Hugging Face token: \" T; echo; printf \"HF_TOKEN=%s\\n\" \"$T\" > .hf-env; chmod 600 .hf-env; echo saved to .hf-env'"],
+        ["Check it. It prints your username:", "set -a; . ./.hf-env; set +a; .venv/bin/hf auth whoami"],
       ],
-      ok: "The shop opens at localhost:3000 and shows a flag when you solve a challenge." },
+      ok: "It prints user=<your username>. Deploy with ./deploy.sh <roll> <hf-username>.",
+      warn: "Free accounts get \"402 Payment Required\" for the Gradio Space. The static Space still passes its half. Choices: ask the TDS team on Discourse, or buy one month of PRO and cancel it.",
+      side: ["Space links to paste look like huggingface.co/spaces/<you>/<word>-site and …-app.", "Before Save, open the Gradio Space until it says Running."] },
 
     { id: "agent", t: "A coding agent", why: "Any agent that can run terminal commands works. The solver does the maths, so a free model is enough.",
       do: [
@@ -161,6 +162,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
       ok: "Your last Save before 21 Dec, 11:59 PM IST is what counts." },
   ];
 
+  const shortSteps = [
+    ["Make a Cloudflare token and save it (step 2 below, about 5 minutes). Then get the solver and run the one command with your roll number:", "git clone https://github.com/Atulpandey1226/tds-ga7-solver && cd tds-ga7-solver && ./update.sh && ./deploy.sh 22f1000123"],
+    ["It prints a \"PASTE INTO GA7\" sheet with all 11 answers and your live links. Paste them into GA7."],
+    ["Q5: create the Telegram bot in @BotFather with the username the sheet shows (step 3 below), and paste its t.me link."],
+    ["Q1: unlock Check with the console steps in out/<roll>/prompts/01-diamond.md. Then Check everything and Save once, in that same tab."],
+  ];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let done = {};
   try { done = JSON.parse(localStorage.getItem("ga7-setup-done") || "{}"); } catch {}
@@ -168,6 +175,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;ove
   const cmds = [];
   const cmd = (c) => (cmds.push(c), `<div class="cmd"><pre>${esc(c)}</pre><button type="button" data-c="${cmds.length - 1}">Copy</button></div>`);
 
+  document.getElementById("short").innerHTML = shortSteps.map(([t, c]) => `<li>${esc(t)}${c ? cmd(c) : ""}</li>`).join("");
   document.getElementById("steps").innerHTML = steps.map((s, i) => `
     <section class="band step" id="${s.id}"><div class="wrap">
       <div class="sh"><span class="num">${i + 1}</span><h2>${esc(s.t)}</h2></div>
