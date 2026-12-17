@@ -20,18 +20,21 @@ val() { node -pe "require('./$D/answers.json').deploy$1"; }
 WW=$(val .worker.word); PW=$(val .pages.word); HW=$(val .hf.word); IW=$(val .idorWord)
 
 echo "== Q2 Worker"
-W2=$(cd "$D/cf-worker" && npx wrangler deploy 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1) || true
+O=$(cd "$D/cf-worker" && npx wrangler deploy 2>&1) || true; echo "$O"
+W2=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' <<<"$O" | head -1) || true
 if [ -z "$W2" ]; then
   echo "No workers.dev URL. If wrangler says you need a workers.dev subdomain, open https://dash.cloudflare.com -> Workers & Pages once, then rerun." >&2
   exit 1
 fi
 echo "== Q7 notes API"
-W7=$(cd "$D/idor" && npx wrangler deploy 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
+O=$(cd "$D/idor" && npx wrangler deploy 2>&1) || true; echo "$O"
+W7=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' <<<"$O" | head -1) || true
 
 echo "== Q3 Pages"
 npx wrangler pages project list 2>/dev/null | grep -q "$PW-site" ||
   npx wrangler pages project create "$PW-site" --production-branch main --force
-P3=$(npx wrangler pages deploy "$D/cf-pages/site" --project-name "$PW-site" --branch main --commit-dirty=true 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.pages\.dev' | tail -1)
+O=$(npx wrangler pages deploy "$D/cf-pages/site" --project-name "$PW-site" --branch main --commit-dirty=true 2>&1) || true; echo "$O"
+P3=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' <<<"$O" | tail -1) || true
 P3="https://${P3#https://*.}"   # drop the per-deploy hash prefix -> production hostname
 
 HFURL=""
@@ -54,6 +57,7 @@ for u in "$W2/" "$P3/" "$W7/"; do for i in $(seq 1 30); do curl -s -o /dev/null 
 if [ -n "$HFURL" ]; then for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 8 "$HFURL/" && break; sleep 10; done; fi
 node livetest.mjs "$(basename "$D")" "$W2" "$P3" "$W7" $HFURL || true
 
+printf '{"q2":"%s","q3":"%s","q7":"%s","hfUser":"%s","hfWord":"%s","gradio":"%s"}\n' "$W2" "$P3" "$W7" "$HFU" "$HW" "$HFURL" > "$D/links.json"
 A() { node -pe "Object.values(require('./$D/answers.json').answers)[$1]"; }
 cat <<EOT
 

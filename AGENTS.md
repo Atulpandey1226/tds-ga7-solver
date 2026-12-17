@@ -4,6 +4,8 @@ You are helping an IIT Madras BS student with **TDS 2026 Sep GA7** (closes Mon 2
 
 Students set up their accounts with the setup guide: https://atulpandey1226.github.io/tds-ga7-solver/ (`docs/index.html`). The full start-to-end agent prompt is in `PROMPT.md`.
 
+Easiest for students: `node ui.mjs` then open http://localhost:7007. It saves tokens to .cf-env/.hf-env (mode 600), runs deploy.sh and shows everything. It listens on 127.0.0.1 only and rejects other Host headers and cross-site POSTs.
+
 ## Step 0: setup (once)
 ```bash
 node --version          # needs Node 20+ (crypto.subtle, fetch)
@@ -71,6 +73,7 @@ Local tests without deploying: `node test.mjs <roll>`.
 | `deploy.sh` | deploy Q2/Q3/Q7(/Q4) and live-test |
 | `test.mjs`, `livetest.mjs` | local and live checks |
 | `prompts/` | prompt templates (`{{VARS}}` filled by solve.mjs) |
+| `ui.mjs` + `ui.html` | local app on 127.0.0.1:7007: paste roll + tokens, runs solve/deploy, shows all answers |
 | `PROMPT.md` | the start-to-end prompt for a coding agent |
 | `docs/index.html` | setup guide (GitHub Pages): accounts, tokens, tools |
 | `web/` | optional offline page: `node build-web.mjs`, then open `web/index.html` |

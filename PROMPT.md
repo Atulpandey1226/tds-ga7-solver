@@ -2,6 +2,8 @@
 
 Copy everything inside the box below into your coding agent (Claude Code, Gemini CLI, opencode, Codex CLI, GitHub Copilot agent, Cursor…). It works with free models too: the steps are explicit and every answer is computed by scripts, not guessed.
 
+No agent? Run `node ui.mjs`, open http://localhost:7007, and paste your roll and Cloudflare token there; it does everything below.
+
 Before you start, set up your accounts with the setup page: **https://atulpandey1226.github.io/tds-ga7-solver/**
 
 ---

@@ -9,6 +9,8 @@ node solve.mjs 22f1000123        # answers + out/22f1000123/ (files + prompts/)
 ./deploy.sh 22f1000123           # deploys Q2, Q3, Q7, tests live, prints a paste sheet for all 11
 ```
 
+**Easiest:** run `node ui.mjs`, open http://localhost:7007, paste your roll and Cloudflare token, and press *Solve and deploy*. The page shows every answer, the Q1 unlock and the Telegram steps.
+
 **New here?** 1) Set up accounts and tokens with the [setup guide](https://atulpandey1226.github.io/tds-ga7-solver/). 2) Copy the prompt in [PROMPT.md](PROMPT.md) into your coding agent; it takes you from start to Save.
 
 Or open `out/<roll>/prompts/00-START-HERE.md`, or hand it to your agent. **Agents: read [AGENTS.md](AGENTS.md).**
