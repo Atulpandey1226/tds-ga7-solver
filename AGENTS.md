@@ -41,7 +41,7 @@ Local tests without deploying: `node test.mjs <roll>`.
 | 1 | q-diamond-price-mean | paste + debugger unlock | mean price for (cut, colour) from the seaborn diamonds CSV, rounded down |
 | 2 | q-cf-worker-deploy-server | deploy | Worker returns `{code, <op>: floor(op(nums))}` with CORS |
 | 3 | q-cf-pages-deploy-server | deploy | page with one `<meta name="tds-code">` |
-| 4 | q-hf-spaces-deploy-server | deploy | static Space + Gradio `calc` API (**Gradio needs HF PRO now: 402**) |
+| 4 | q-hf-spaces-deploy-server | deploy | static Space + Gradio `calc` API (Gradio on **ZeroGPU**, free; CPU Gradio gives 402) |
 | 5 | q-telegram-bot-server | manual | bot username containing the tag |
 | 6 | q-juice-shop-flags-server | paste | HMAC-SHA1(CTF key, challenge name), as Juice Shop 20.5.0 `ctfFlag` makes it |
 | 7 | q-fix-idor-api-server | deploy | fixed notes Worker; needs compat flag `fetch_redirect_error` |
@@ -55,7 +55,7 @@ Local tests without deploying: `node test.mjs <roll>`.
 - A new workers.dev subdomain needs about a minute before HTTPS works (TLS handshake failure until then).
 - If an account has no workers.dev subdomain, wrangler can't deploy. Open the dashboard's Workers & Pages page once, or `PUT /accounts/<id>/workers/subdomain`.
 - `redirect: "error"` in a Worker's fetch throws unless `compatibility_flags: ["fetch_redirect_error"]` is set.
-- Hugging Face returns 402 for Gradio/Docker Spaces on free accounts (cpu-basic quota 0). Static Spaces are free.
+- Hugging Face returns 402 for Gradio/Docker Spaces on free accounts on CPU (cpu-basic quota 0). Fix (tested live 17 Dec): create the Gradio Space with hardware **ZeroGPU** (`--flavor zero-a10g`). Free accounts may host 2 ZeroGPU Spaces if the email is verified and the account is over 30 days old. `app.py` needs `import spaces` (before gradio) and one dummy `@spaces.GPU` function; `calc` stays undecorated (CPU); `requirements.txt` has `spaces`. solve.mjs and deploy.sh already do this. Static Spaces are free.
 - Q1: `queryObjects(Function)` + `debug(f)` must target the **smallest** function containing "still locked" (the inner `async h=>` Check function), not the outer factory.
 - Save rechecks everything, so deployments must be live, the Gradio Space awake, and Q1 unlocked in the same tab.
 

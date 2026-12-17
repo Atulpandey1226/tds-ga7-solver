@@ -118,7 +118,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     { n: "3", t: "Start the app and paste", steps: [
       ["In the same terminal, inside the tds-ga7-solver folder, start the app:", "node ui.mjs"],
       ["Open this address in your browser:", "http://localhost:7007"],
-      ["Type your roll number, paste the Cloudflare token, and press Solve and deploy. Leave the Hugging Face boxes empty unless you're doing Q4."],
+      ["Type your roll number, paste the Cloudflare token, and press Solve and deploy. Leave the Hugging Face boxes empty for now; Q4 below tells you when to fill them."],
     ], ok: "After 1 to 3 minutes the page says \"Every live check passed\" and shows all 11 answers with Copy buttons. Keep the terminal open." },
   ];
 
@@ -142,11 +142,21 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
       ["Copy the Q3 link from the app (it ends in .pages.dev)."],
       ["Paste it into Q3 and press Check."],
     ], ok: "Check passes." },
-    { n: 4, t: "Static and Gradio Space on Hugging Face", k: ["h", "Optional"], steps: [
-      ["Make a Write token at huggingface.co → Settings → Access Tokens → Create new token → Write."],
-      ["In the app, fill in your Hugging Face username and token, and press Solve and deploy again."],
-      ["Copy the two Q4 lines from the app into Q4. Open the Gradio Space link until it says Running, then press Check."],
-    ], ok: "Both Spaces pass.", warn: "Hugging Face now lets free accounts make only the static Space. The Gradio Space needs PRO ($9/month). Without it Q4 can't fully pass: ask the TDS team, or buy one month." },
+    { n: 4, t: "Static and Gradio Space on Hugging Face (free, ZeroGPU)", k: ["h", "Optional, 10 min"], steps: [
+      ["Why ZeroGPU: a free account gets \"402 Payment Required\" for a Gradio Space on normal CPU. The same account may host 2 Gradio Spaces on ZeroGPU hardware for free. Your app.py is already made for it: calc runs on CPU, so checks never use GPU minutes. Tested live on 17 Dec 2026."],
+      ["Check 1: you have an account. If not, sign up at huggingface.co/join and confirm the email."],
+      ["Check 2: your email is verified. Open huggingface.co/settings/account. If it asks you to verify, click the link in Hugging Face's email first."],
+      ["Check 3: the account is more than 30 days old. Your profile page (huggingface.co/your-username) shows when you joined. If it's newer, ZeroGPU is refused and there's no free way: make only the static Space and ask the TDS team."],
+      ["Check 4: you have fewer than 2 ZeroGPU Spaces. Delete old ones: open the Space → Settings (top right) → scroll down → Delete this Space."],
+      ["Make a token: open huggingface.co/settings/tokens → Create new token → click the Write tab at the top → type any name, e.g. ga7 → Create token → Copy. It starts with hf_ and is shown only once."],
+      ["In the app (localhost:7007), type your Hugging Face username exactly as on your profile, paste the token in the box under it, and press Solve and deploy again. Your Cloudflare token is already saved, so leave that box empty."],
+      ["Wait 2 to 4 minutes. The app makes two Spaces: <word>-site (static) and <word>-app (Gradio on ZeroGPU), waits for Running, and calls the calc API with random numbers. The Q4 card then says \"Live and tested\"."],
+      ["Look at it yourself: open the second link (…-app). The App tab shows a text box. Type 4,9,15,2 and press Submit. The JSON must show your code (TDSH-…) and your operation as a whole number, e.g. \"mean\": 7."],
+      ["Copy the two Q4 lines from the app and paste them into Q4 on GA7, one per line. Press Check."],
+      ["Before Check and again before Save, open the …-app Space. If it says Sleeping or Paused, click Restart and wait until it says Running."],
+      ["No terminal / want to do it by hand instead: go to huggingface.co/new-space. Name: <word>-site, SDK: Static, template Blank, Public → Create Space. Files tab → + Contribute → Upload files → index.html from out/<roll>/hf-site → Commit changes to main."],
+      ["Then huggingface.co/new-space again. Name: <word>-app, SDK: Gradio, template Blank, Space hardware: ZeroGPU (not CPU basic!), Public → Create Space. Files tab → + Contribute → Upload files → app.py and requirements.txt from out/<roll>/hf-app → Commit changes to main. Wait for Running."],
+    ], ok: "Both links pass Check. The …-app page shows Running and answers 4,9,15,2 with your code.", warn: "Use the exact names from the app's Q4 card (<word>-site and <word>-app). A different name fails Check even if the Space works. Never paste the hf_ token anywhere but the local app." },
     { n: 5, t: "Create a Telegram bot", k: ["h", "By hand, 2 min"], steps: [
       ["In Telegram, open @BotFather (the official one, with the blue tick), press Start and send:", "/newbot"],
       ["Send any name, for example My TDS Bot."],
@@ -169,7 +179,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     ["\"Need to register a workers.dev subdomain\"", "Open Workers & Pages in the Cloudflare dashboard once, then press Solve and deploy again."],
     ["A TLS or handshake error right after the first deploy", "Wait 1 to 2 minutes and press Solve and deploy again."],
     ["The app says the token doesn't look right", "Copy the token again from Cloudflare (it's shown only once; make a new one if needed)."],
-    ["Hugging Face \"402 Payment Required\"", "Free accounts can't make Gradio Spaces. The static Space still works."],
+    ["Hugging Face \"402 Payment Required\"", "The Gradio Space was made on CPU basic. Delete it (Space → Settings → Delete) and make it again with hardware ZeroGPU. The app does this for you."],
+    ["ZeroGPU is missing, greyed out or refused", "Verify your email, and delete old ZeroGPU Spaces (limit 2). Accounts younger than 30 days can't use it: do the static Space only and ask the TDS team."],
+    ["The …-app Space says Runtime error or \"No @spaces.GPU function\"", "Upload app.py and requirements.txt again from out/<roll>/hf-app (they must have import spaces / spaces). The Logs button on the Space shows the reason."],
+    ["Q4 Check fails but the Space works", "The Space name must be exactly <word>-site / <word>-app from the app's Q4 card, and the username exactly as on your profile."],
+    ["The …-app Space says Sleeping", "Click Restart, wait for Running, then Check or Save again."],
     ["Q1 still says \"checking is still locked\"", "Redo the Q1 card. typeof c must print 'boolean' while the page is frozen."],
     ["localhost:7007 doesn't open", "The terminal running node ui.mjs must stay open. Start it again inside the tds-ga7-solver folder."],
   ];

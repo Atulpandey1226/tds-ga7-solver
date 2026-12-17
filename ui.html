@@ -76,7 +76,7 @@ h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
       <div class="f">
         <label for="hft">Hugging Face token (optional)</label>
         <input id="hft" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…">
-        <small id="hfs">Only for Q4. Gradio Spaces need Hugging Face PRO now.</small>
+        <small id="hfs">Only for Q4. Use a Write token. Free accounts work (the Gradio Space runs on ZeroGPU) if the email is verified and the account is over 30 days old.</small>
       </div>
       <div class="btns">
         <button class="primary" type="submit" id="go">Solve and deploy</button>
@@ -160,7 +160,7 @@ h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
       card(1, box(A[0]) + `<p class="note">${esc((d.notes || {})["q-diamond-price-mean"]?.split(".")[0] || "")}.</p><p class="warn">Check is locked on the GA7 page. Unlock it with these steps:</p>` + steps(Q1)),
       card(2, deployed(2, L.q2, dep.worker?.word)),
       card(3, deployed(3, L.q3, dep.pages?.word)),
-      card(4, box(`https://huggingface.co/spaces/${hfUser}/${dep.hf?.word}-site\nhttps://huggingface.co/spaces/${hfUser}/${dep.hf?.word}-app`) + `<p class="warn">Hugging Face now needs PRO ($9/month) for the Gradio Space. Without it only the static half passes. Ask the TDS team, or buy one month.</p>`),
+      card(4, box(`https://huggingface.co/spaces/${hfUser}/${dep.hf?.word}-site\nhttps://huggingface.co/spaces/${hfUser}/${dep.hf?.word}-app`) + `<p class="note">The Gradio Space runs on <b>ZeroGPU</b> hardware, which free accounts may use (verified email, account over 30 days old, at most 2 ZeroGPU Spaces). ${L.gradio ? "Live and tested." : "Not deployed yet: fill in the Hugging Face username and Write token above and press Solve and deploy."} Before Check and Save, open the -app Space; if it says Sleeping, click Restart and wait for Running.</p>`),
       card(5, `<p class="note">Your tag is <b>${esc(tg.tag)}</b>. Telegram needs no token here.</p>` + steps([
         ["In Telegram, open @BotFather (the official one, with the blue tick) and press Start. Send:", "/newbot"],
         ["Send any display name, for example My TDS Bot. Then send this username:", tg.example],

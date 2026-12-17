@@ -43,7 +43,7 @@ Copy each answer from the app into GA7 and press **Check** after each one.
 | 1 | Average diamond price | Paste the answer, then **unlock Check** (steps below) |
 | 2 | Cloudflare Worker | The app deploys it. Paste the link it shows |
 | 3 | Cloudflare Pages | The app deploys it. Paste the link it shows |
-| 4 | Hugging Face Spaces | Optional, see below. The Gradio half needs Hugging Face PRO |
+| 4 | Hugging Face Spaces | Optional, see below. Free: the Gradio half runs on ZeroGPU |
 | 5 | Telegram bot | Create the bot yourself (steps below) and paste its link |
 | 6 | Juice Shop flags | Paste the three lines |
 | 7 | Fix a leaky notes API | The app deploys it. Paste the link it shows |
@@ -65,10 +65,34 @@ GA7 locks Check on question 1 every time the page loads. In Chrome or Edge, on t
 6. In the Console: `typeof c` must print `'boolean'`. Then run `c = false`.
 7. Close DevTools. Q1 passes. **Don't reload that tab**; Save from it.
 
-### Q4: Hugging Face (optional)
-1. Make a **Write** token at https://huggingface.co/settings/tokens.
-2. In the app, fill in your Hugging Face username and token, and press **Solve and deploy** again.
-3. Free accounts can only create the static Space. The Gradio Space needs PRO ($9/month), so either ask the TDS team or buy one month.
+### Q4: Hugging Face (free, using ZeroGPU)
+Free accounts get `402 Payment Required` for a Gradio Space on normal CPU. They can still host **2 Gradio Spaces on ZeroGPU** hardware for free. The solver's `app.py` is already ZeroGPU-ready: `calc` runs on CPU, so checks never use GPU minutes. Tested live on 17 Dec 2026.
+
+**Check first (all four):**
+1. You have an account: https://huggingface.co/join.
+2. Your email is verified: https://huggingface.co/settings/account (click the link in Hugging Face's email if not).
+3. The account is **more than 30 days old** (your profile shows when you joined). If it's newer, ZeroGPU is refused and there's no free way: do the static Space only and ask the TDS team.
+4. You have fewer than 2 ZeroGPU Spaces (delete old ones: your Space → Settings → Delete).
+
+**Easy way (the app):**
+1. https://huggingface.co/settings/tokens → **Create new token** → tab **Write** → any name → **Create token** → **Copy** (starts with `hf_`, shown once).
+2. In the app (http://localhost:7007), type your Hugging Face **username** (exactly as on your profile) and paste the token. Press **Solve and deploy** again.
+3. It makes `<word>-site` (static) and `<word>-app` (Gradio on ZeroGPU), waits, and tests the API. The Q4 card then shows the two links.
+
+**By hand on the website (no token):**
+1. `node solve.mjs YOUR_ROLL` (the Q4 files are in `out/<roll>/hf-site/` and `out/<roll>/hf-app/`; the names use the word shown in the app's Q4 card).
+2. https://huggingface.co/new-space → name `<word>-site` → SDK **Static** → **Blank** → **Public** → **Create Space** → **Files** → **+ Contribute → Upload files** → `index.html` → **Commit changes to main**.
+3. https://huggingface.co/new-space → name `<word>-app` → SDK **Gradio** → **Blank** → hardware **ZeroGPU** (not CPU basic!) → **Public** → **Create Space** → **Files** → upload `app.py` and `requirements.txt` → **Commit changes to main**.
+4. Open the **App** tab, wait for **Running** (1 to 3 min), type `4,9,15,2` → **Submit**. It must show your code and the operation as a whole number.
+
+**Paste into Q4** (one per line, username exactly as on your profile):
+```
+https://huggingface.co/spaces/<username>/<word>-site
+https://huggingface.co/spaces/<username>/<word>-app
+```
+Before **Check** and before **Save**, open the `-app` Space; if it's **Sleeping**, click **Restart** and wait for **Running**.
+
+Full detail, an agent prompt and fixes: `out/<roll>/prompts/04-hf-spaces.md`.
 
 ### Q5: Telegram bot
 1. In Telegram, open **@BotFather** (blue tick), press Start and send `/newbot`.
@@ -94,7 +118,9 @@ GA7 locks Check on question 1 every time the page loads. In Chrome or Edge, on t
 |---|---|
 | "need to register a workers.dev subdomain" | Open Workers & Pages in the Cloudflare dashboard once, then run again |
 | TLS or handshake error just after the first deploy | Wait 1 to 2 minutes and run again |
-| Hugging Face "402 Payment Required" | Gradio Spaces need PRO; the static Space still works |
+| Hugging Face "402 Payment Required" | The Gradio Space was made on CPU. Delete it and make it with hardware **ZeroGPU** (the app/deploy.sh do this) |
+| ZeroGPU missing or refused | Verify your email, have fewer than 2 ZeroGPU Spaces; accounts under 30 days old can't use it |
+| Gradio Space "Runtime error" | Re-upload `app.py` + `requirements.txt` from `out/<roll>/hf-app` (needs `import spaces` and `spaces` in requirements); read the Space's **Logs** |
 | Q1 still says "checking is still locked" | Redo the Q1 steps; `typeof c` must print `'boolean'` while paused |
 | Telegram "limiting lookups" | Wait a minute and Check again |
 

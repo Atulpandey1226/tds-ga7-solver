@@ -44,11 +44,18 @@ if [ -n "$HFU" ]; then
   HF=$(command -v hf || echo .venv/bin/hf)
   $HF repos create "$HFU/$HW-site" --type space --space-sdk static --exist-ok --no-private >/dev/null
   $HF upload "$HFU/$HW-site" "$D/hf-site" . --repo-type space --quiet
-  if $HF repos create "$HFU/$HW-app" --type space --space-sdk gradio --exist-ok --no-private >/dev/null; then
+  # ZeroGPU (--flavor zero-a10g): free accounts may host 2 Gradio Spaces on it; plain CPU Gradio gives 402.
+  if $HF repos create "$HFU/$HW-app" --type space --space-sdk gradio --flavor zero-a10g --exist-ok --no-private >/dev/null; then
     $HF upload "$HFU/$HW-app" "$D/hf-app" . --repo-type space --quiet
     HFURL="https://$(echo "$HFU-$HW-app" | tr 'A-Z_.' 'a-z--').hf.space"
   else
-    echo "Gradio Space refused (Hugging Face needs PRO for Gradio Spaces now). The static Space is done." >&2
+    cat >&2 <<'EOM'
+Gradio Space refused. Free accounts can host it only on ZeroGPU, and only if:
+  - your Hugging Face email is verified (huggingface.co/settings/account),
+  - the account is more than 30 days old,
+  - you have fewer than 2 ZeroGPU Spaces already (delete an old one at huggingface.co/spaces).
+If the account is newer than 30 days, there is no free way; the static Space is done.
+EOM
   fi
 fi
 

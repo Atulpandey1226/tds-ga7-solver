@@ -55,8 +55,9 @@ STEP 4: DEPLOY Q2, Q3, Q7 (and Q4)
   * "need to register a workers.dev subdomain": I open dash.cloudflare.com → Workers & Pages once, then rerun.
   * A TLS/handshake error right after a first deploy: wait 1–2 minutes and rerun livetest.
   * Pages "Could not detect a directory": deploy.sh already uses --force on project create; rerun.
-  * Hugging Face 402 Payment Required for the Gradio Space: free accounts can't host Gradio now.
-    Tell me; the static Space still works. My options: ask the TDS team, or buy one month of HF PRO.
+  * Hugging Face 402 / ZeroGPU refused for the Gradio Space: deploy.sh creates it on ZeroGPU hardware
+    (free for accounts with a verified email, older than 30 days, with fewer than 2 ZeroGPU Spaces).
+    Tell me which of the three fails; the static Space still works. Details: out/<roll>/prompts/04-hf-spaces.md.
 - Show me the "Paste into GA7" block that deploy.sh prints.
 
 STEP 5: Q5 TELEGRAM (I do this by hand)

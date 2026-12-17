@@ -169,7 +169,12 @@ export default {
 `);
   w("hf-site/README.md", `---\ntitle: ${hf.word} site\nsdk: static\napp_file: index.html\npinned: false\n---\n`);
   w("hf-app/README.md", `---\ntitle: ${hf.word} app\nsdk: gradio\napp_file: app.py\npinned: false\n---\n`);
-  w("hf-app/app.py", `import math
+  w("hf-app/requirements.txt", "spaces\n");
+  w("hf-app/app.py", `# Runs on ZeroGPU hardware: free Hugging Face accounts can't run Gradio on CPU any more (402),
+# but they can host 2 Gradio Spaces on ZeroGPU. calc() itself stays on CPU (no @spaces.GPU),
+# so checks never use GPU minutes. The dummy _gpu_ping exists only because ZeroGPU wants one.
+import math
+import spaces  # must be imported before gradio
 import gradio as gr
 
 CODE = ${JSON.stringify(hf.code)}
@@ -183,6 +188,11 @@ OPS = {
     "count_even": lambda a: sum(1 for x in a if x % 2 == 0),
     "sum_of_squares": lambda a: sum(x * x for x in a),
 }
+
+
+@spaces.GPU
+def _gpu_ping():
+    return "ok"
 
 
 def calc(nums: str) -> dict:
