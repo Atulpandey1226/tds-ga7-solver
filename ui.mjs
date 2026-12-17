@@ -46,7 +46,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && url.pathname === "/api/answers") {
       const roll = String(url.searchParams.get("roll") || "").trim().toLowerCase();
-      if (!ROLL_RE.test(roll)) return send(res, 400, { error: "Enter a roll number like 22f1000123, or your IITM email." });
+      if (!ROLL_RE.test(roll)) return send(res, 400, { error: "Enter your roll number, or your IITM email." });
       ensureVendor();
       execFileSync("node", ["solve.mjs", roll], { cwd: HERE, stdio: "ignore" });
       const d = rollDir(roll);

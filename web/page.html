@@ -64,10 +64,10 @@ footer{background:var(--zone);color:var(--soft);font-size:14px}
     <h1>GA7 answer finder</h1>
     <p>Enter a roll number or IITM email. You get that student's answers to all 11 questions of TDS 2026 Sep GA7, plus ready files for the questions that need a deployment.</p>
     <form id="f">
-      <input id="roll" name="roll" autocomplete="off" spellcheck="false" placeholder="22f1000123 or name@ds.study.iitm.ac.in" aria-label="Roll number or email" value="21f1000001">
+      <input id="roll" name="roll" autocomplete="off" spellcheck="false" placeholder="your roll number or IITM email" aria-label="Roll number or email">
       <button type="submit">Get answers</button>
     </form>
-    <p class="small">Deployment links are personal: each roll gets its own word and code, so a link deployed for one student fails for everyone else. The roll shown first is an example. Everything is worked out in this page, so the roll number is never sent anywhere.</p>
+    <p class="small">Deployment links are personal: each roll gets its own word and code, so a link deployed for one student fails for everyone else. Everything is worked out in this page, so the roll number is never sent anywhere.</p>
     <p id="err" role="alert"></p>
   </div>
 </header>
@@ -129,7 +129,7 @@ footer{background:var(--zone);color:var(--soft);font-size:14px}
   async function run(v) {
     const val = String(v || "").trim();
     $("err").textContent = "";
-    if (!/^[\w.+-]+(@[\w.-]+\.[a-z]{2,})?$/i.test(val)) { $("err").textContent = "Enter a roll number like 22f1000123, or an email."; return; }
+    if (!/^[\w.+-]+(@[\w.-]+\.[a-z]{2,})?$/i.test(val)) { $("err").textContent = "Enter your roll number, or your IITM email."; return; }
     try {
       store.length = 0;
       const r = await solveGA7(val);
@@ -155,7 +155,7 @@ footer{background:var(--zone);color:var(--soft);font-size:14px}
     setTimeout(() => { b.textContent = "Copy"; b.classList.remove("copied"); }, 1800);
   });
   $("f").addEventListener("submit", (e) => { e.preventDefault(); run($("roll").value); });
-  run($("roll").value);
+  if ($("roll").value.trim()) run($("roll").value); else $("who").textContent = "Type your roll number above.";
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

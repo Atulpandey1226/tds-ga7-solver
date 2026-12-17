@@ -15,7 +15,7 @@ If `./update.sh` prints a different sha256 from `dd750da3…` the exam was rebui
 
 ## Step 1: answers for one student
 ```bash
-node solve.mjs 22f1000123            # or a full email
+node solve.mjs YOUR_ROLL             # your roll number, or your IITM email
 ```
 - Prints all 11 answers.
 - Writes `out/<roll>/`: `answers.json`, deployable folders (`cf-worker/`, `cf-pages/site/`, `hf-site/`, `hf-app/`, `idor/`) and **`prompts/`**, with one ready prompt per question and every value filled in.
@@ -24,7 +24,7 @@ node solve.mjs 22f1000123            # or a full email
 ## Step 2: deploy (Q2, Q3, Q7, and Q4 if possible)
 Auth once: `npx wrangler login` (if the browser callback fails on WSL, make a Cloudflare API token with the "Edit Cloudflare Workers" template plus Account → Cloudflare Pages → Edit, and put `export CLOUDFLARE_API_TOKEN=…` in `.cf-env`). For HF: `hf auth login`, or `HF_TOKEN=…` in `.hf-env`.
 ```bash
-./deploy.sh 22f1000123 [hf-username]
+./deploy.sh YOUR_ROLL [HF_USERNAME]
 ```
 It deploys, waits for HTTPS, runs `livetest.mjs` (10 random lists for the Worker, the meta tag for Pages, 15 security checks for the notes API, and the Gradio API) and prints what to paste.
 

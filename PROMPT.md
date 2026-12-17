@@ -14,7 +14,7 @@ AI tools, coding agents and sharing code are allowed in this assignment. Work st
 After each step, tell me in one or two lines what happened. Stop and ask me whenever a step needs me.
 
 MY DETAILS
-- Roll number or IITM email: <PUT YOUR ROLL HERE, e.g. 22f1000123>
+- Roll number or IITM email: <YOUR ROLL NUMBER>
 - Hugging Face username (or "none"): <PUT IT HERE>
 - Operating system: <Windows+WSL / macOS / Linux>
 
